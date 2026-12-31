@@ -7,7 +7,6 @@ import android.util.AttributeSet
 import android.view.View
 import kotlin.math.sin
 import kotlin.math.cos
-import kotlin.math.toRadians
 
 class TiltGuidesView @JvmOverloads constructor(
     context: Context,
@@ -40,7 +39,7 @@ class TiltGuidesView @JvmOverloads constructor(
         val cy = height / 2f
         val safeRoll = rollDeg.coerceIn(-45f, 45f)
         val pitchOffset = (-pitchDeg * height / 90f).coerceIn(-height * 0.25f, height * 0.25f)
-        val angle = toRadians(safeRoll.toDouble())
+        val angle = Math.toRadians(safeRoll.toDouble())
         val cosA = cos(angle).toFloat()
         val sinA = sin(angle).toFloat()
 

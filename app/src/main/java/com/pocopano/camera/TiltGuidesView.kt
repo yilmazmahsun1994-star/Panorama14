@@ -43,16 +43,32 @@ class TiltGuidesView @JvmOverloads constructor(
         val cosA = cos(angle).toFloat()
         val sinA = sin(angle).toFloat()
 
+        // Yatay seviye çizgileri: eğim arttıkça merkez çizgi roll/pitch'ine göre kayar.
         line.color = 0xCCFF6D00.toInt()
         line.strokeWidth = 5f
         drawLine(canvas, cx, cy + pitchOffset, 240f, sinA, cosA)
 
         line.color = 0x88FFFFFF.toInt()
         line.strokeWidth = 2f
-        for (offsetDeg in listOf(-10f, -5f, 5f, 10f)) {
-            val verticalOffset = pitchOffset + offsetDeg * height / 90f
-            drawLine(canvas, cx, cy + verticalOffset, 180f, sinA, cosA)
+        for (offset in listOf(-140f, -70f, 70f, 140f)) {
+            val horizontalY = cy + pitchOffset + offset
+            drawLine(canvas, cx, horizontalY, 150f, sinA, cosA)
         }
+
+        // Dikey seviye çizgileri.
+        line.color = 0x88FFFFFF.toInt()
+        line.strokeWidth = 2f
+        for (offset in listOf(-120f, -60f, 60f, 120f)) {
+            canvas.drawLine(cx + offset, cy - 220f, cx + offset, cy + 220f, line)
+        }
+        canvas.drawLine(cx, cy - 220f, cx, cy + 220f, line)
+
+        // Ekranı merkezleyen dairesel yardımcılar.
+        line.color = 0x99FFFFFF.toInt()
+        line.strokeWidth = 2f
+        canvas.drawCircle(cx, cy, 36f, line)
+        canvas.drawCircle(cx, cy, 72f, line)
+        canvas.drawCircle(cx, cy, 108f, line)
 
         line.color = 0xAAFFFFFF.toInt()
         canvas.drawLine(cx - 28f, cy, cx - 8f, cy, line)

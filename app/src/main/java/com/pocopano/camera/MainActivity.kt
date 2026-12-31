@@ -69,6 +69,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     private var autoCaptureEnabled = true
     private var guideCircleEnabled = true
     private var tiltGuidesEnabled = true
+    private var tiltStableSinceMs = 0L
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -199,28 +200,46 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
         binding.tvCenterGuide.visibility =
             if (guideCircleEnabled) View.VISIBLE else View.GONE
 
-        val tiltText = when {
-            abs(pose.pitchDeg) > maxTiltDeg || abs(pose.rollDeg) > maxTiltDeg ->
-                "DÜZELT\n${abs(pose.pitchDeg).roundToInt()}° eğim"
-            state == State.RECORDING -> "Tara\n${abs(pose.yawDeg).roundToInt()}°"
-            else -> "Hazır"
+        val pitchDirection = when {
+            pose.pitchDeg >= 2f -> "YUKARI / ÖN ${pose.pitchDeg.roundToInt()}°"
+            pose.pitchDeg <= -2f -> "AŞAĞI / ARKA ${abs(pose.pitchDeg).roundToInt()}°"
+            else -> "DÜZ"
+        }
+        val rollDirection = when {
+            pose.rollDeg >= 2f -> "SAĞ ${pose.rollDeg.roundToInt()}°"
+            pose.rollDeg <= -2f -> "SOL ${abs(pose.rollDeg).roundToInt()}°"
+            else -> "YATAY"
+        }
+        val tilted = abs(pose.pitchDeg) > maxTiltDeg || abs(pose.rollDeg) > maxTiltDeg
+        val tiltText = if (tilted) {
+            "DÜZELT\n$pitchDirection\n$rollDirection"
+        } else if (state == State.RECORDING) {
+            "DÜZ\nTara ${abs(pose.yawDeg).roundToInt()}°"
+        } else {
+            "Hazır\n$pitchDirection\n$rollDirection"
         }
         binding.tvCenterGuide.text = tiltText
 
         if (state != State.RECORDING) return
         val outside = sensorTracker.coverage.outsideDeg()
-        val tilted = abs(pose.pitchDeg) > maxTiltDeg || abs(pose.rollDeg) > maxTiltDeg
+        val now = SystemClock.elapsedRealtime()
+        if (tilted) {
+            tiltStableSinceMs = 0L
+        } else if (tiltStableSinceMs == 0L) {
+            tiltStableSinceMs = now
+        }
+        val poseStable = !tilted && now - tiltStableSinceMs >= 300L
         val guide = when {
             sensorTracker.coverage.sweepDeg() + stepAngleDeg > 360f -> "Tam tur tamamlandı. Birleştir'e dokunun."
             capturedFrames.size + pendingCaptures >= MAX_FRAMES -> "En fazla kareye ulaşıldı. Birleştir'e dokunun."
             else -> {
-                if (autoCaptureEnabled && abs(outside) >= stepAngleDeg &&
-                    SystemClock.elapsedRealtime() - lastCaptureMs > MIN_CAPTURE_INTERVAL_MS
+                if (autoCaptureEnabled && poseStable && abs(outside) >= stepAngleDeg &&
+                    now - lastCaptureMs > MIN_CAPTURE_INTERVAL_MS
                 ) {
                     captureFrame()
                 }
                 "Yavaşça sağa veya sola çevirin • ${abs(outside).roundToInt()}° / ${stepAngleDeg.roundToInt()}°" +
-                    if (tilted) " (Düz tutun!)" else ""
+                    if (tilted) " • DÜZELT: $pitchDirection / $rollDirection" else " • Düz"
             }
         }
         // Saniyede ~50 sensör olayı gelir; metin değişmediyse ekranı yeniden ölçtürme.
@@ -242,6 +261,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
         clearFrames()
         state = State.RECORDING
         lastGuide = ""
+        tiltStableSinceMs = 0L
         camera.setLocked(true)
         updateUi()
         binding.tvGuideStatus.text = if (sensorTracker.isAvailable) {

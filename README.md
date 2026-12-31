@@ -1,5 +1,10 @@
 # Panorama14 — Yüksek Çözünürlüklü Panorama
 
+## Yeni yönlendirme
+- Merkez turuncu daire; eğim yönünü "yukarı / ön", "aşağı / arka", "sağ" veya "sol" olarak gösterir.
+- Yatay, dikey ve dairesel yardımcı çizgiler sensör ile gerçek zamanlı hareket eder.
+- Otomatik çekim yalnızca telefon düz tutulduktan sonra 300 ms istikrar sağlandığında tetiklenir.
+
 **Hedef Donanım:** Poco X7 Pro (MediaTek Dimensity 8400, 12 GB RAM, Mali-G720 MC7) • Android 10+
 
 ## İndirme

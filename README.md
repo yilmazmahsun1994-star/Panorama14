@@ -2,12 +2,12 @@
 
 ## Yeni yönlendirme
 - %50 saydam dairesel seviye göstergesi; dış daire içinde çapı dış dairenin %20'si olan sabit küçük daire bulunur.
-- Ayrı bir hareketli küçük daire eğime göre hareket eder ve üç eksen ayar toleransına yaklaşınca kırmızıdan yeşile geçer.
+- Ayrı bir hareketli küçük daire eğime göre hareket eder ve sabit daireyle örtüşmesi arttıkça kırmızıdan yeşile geçer; en az %80 örtüşmede yeşil olur.
 - Yatay ve dikey kılavuz çizgileri ile ekranın üstündeki turuncu daire kullanılmaz.
 - Yalnızca kamera eğimi (pitch/roll) seviye dairesinin rengini belirler; yatay/yön değişimi (yaw) rengini değiştirmez.
 
-## İndirme 1.1.3
-[Panorama14-v1.1.3.apk](release/Panorama14-v1.1.3.apk)
+## İndirme 1.1.4
+[Panorama14-v1.1.4.apk](release/Panorama14-v1.1.4.apk)
 - Otomatik çekim yalnızca telefon düz tutulduktan sonra 300 ms istikrar sağlandığında tetiklenir.
 
 **Hedef Donanım:** Poco X7 Pro (MediaTek Dimensity 8400, 12 GB RAM, Mali-G720 MC7) • Android 10+

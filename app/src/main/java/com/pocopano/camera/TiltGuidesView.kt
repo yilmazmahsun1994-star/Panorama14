@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.abs
+import kotlin.math.sqrt
 
 class TiltGuidesView @JvmOverloads constructor(
     context: Context,
@@ -53,11 +54,12 @@ class TiltGuidesView @JvmOverloads constructor(
         val outerRadius = 80f * density
         val innerRadius = outerRadius * 0.2f
         val maxOffset = outerRadius - innerRadius
-        val bubbleX = cx + (rollDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
-        val bubbleY = cy - (pitchDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
-        // Yön/yaw panorama dönüşüdür ve su terazisi eğimini değiştirmez.
-        val level = abs(pitchDeg) <= levelToleranceDeg &&
-            abs(rollDeg) <= levelToleranceDeg
+        val offsetX = (rollDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
+        val offsetY = (-pitchDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
+        val bubbleX = cx + offsetX
+        val bubbleY = cy + offsetY
+        val centerDistance = sqrt(offsetX * offsetX + offsetY * offsetY)
+        val overlap = equalCircleOverlapFraction(innerRadius, centerDistance)
 
         line.color = 0xFFFFFFFF.toInt()
         line.strokeWidth = 2f * density
@@ -66,8 +68,8 @@ class TiltGuidesView @JvmOverloads constructor(
         // Sabit küçük daire merkeze 20% çaplı kılavuz olarak çizilir.
         canvas.drawCircle(cx, cy, innerRadius, fixedBubble)
 
-        // Hareketli küçük daire eğime göre yer ve renk değiştirir.
-        bubble.color = if (level) 0xFF20C050.toInt() else 0xFFE53935.toInt()
+        // Renk, sabit ve hareketli dairelerin gerçek örtüşme oranına bağlıdır.
+        bubble.color = bubbleColorForOverlap(overlap)
         canvas.drawCircle(bubbleX, bubbleY, innerRadius, bubble)
     }
 }

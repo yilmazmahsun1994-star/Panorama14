@@ -67,7 +67,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     private var stepAngleDeg = 27f
     private var maxTiltDeg = 10f
     private var autoCaptureEnabled = true
-    private var guideCircleEnabled = true
     private var tiltGuidesEnabled = true
     private var tiltStableSinceMs = 0L
 
@@ -198,8 +197,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     private fun onPose(pose: CameraPose) {
         binding.tiltGuides.updatePose(pose.yawDeg, pose.pitchDeg, pose.rollDeg)
         binding.tiltGuides.setLevelTolerance(maxTiltDeg)
-        binding.tvCenterGuide.visibility =
-            if (guideCircleEnabled) View.VISIBLE else View.GONE
 
         val pitchDirection = when {
             pose.pitchDeg >= 2f -> "YUKARI / ÖN ${pose.pitchDeg.roundToInt()}°"
@@ -212,14 +209,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
             else -> "YATAY"
         }
         val tilted = abs(pose.pitchDeg) > maxTiltDeg || abs(pose.rollDeg) > maxTiltDeg
-        val tiltText = if (tilted) {
-            "DÜZELT\n$pitchDirection\n$rollDirection"
-        } else if (state == State.RECORDING) {
-            "DÜZ\nTara ${abs(pose.yawDeg).roundToInt()}°"
-        } else {
-            "Hazır\n$pitchDirection\n$rollDirection"
-        }
-        binding.tvCenterGuide.text = tiltText
 
         if (state != State.RECORDING) return
         val outside = sensorTracker.coverage.outsideDeg()
@@ -358,12 +347,8 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
             isChecked = autoCaptureEnabled
         }
         val liveGuides = CheckBox(this).apply {
-            text = "Anlık eğim çizgilerini göster"
+            text = "Dairesel eğim göstergesini göster"
             isChecked = tiltGuidesEnabled
-        }
-        val centerGuide = CheckBox(this).apply {
-            text = "Merkez turuncu yönlendirme dairesi"
-            isChecked = guideCircleEnabled
         }
         val heic = CheckBox(this).apply {
             text = "HEIC yüksek kalite çıktısı"
@@ -404,7 +389,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
 
         container.addView(autoCapture)
         container.addView(liveGuides)
-        container.addView(centerGuide)
         container.addView(heic)
         container.addView(tiltTitle)
         container.addView(tiltSeek)
@@ -418,7 +402,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
             .setPositiveButton("Uygula") { _, _ ->
                 autoCaptureEnabled = autoCapture.isChecked
                 tiltGuidesEnabled = liveGuides.isChecked
-                guideCircleEnabled = centerGuide.isChecked
                 preferHeic = heic.isChecked
                 maxTiltDeg = (tiltSeek.progress + 5).toFloat()
                 stepAngleDeg = (stepSeek.progress + 10).toFloat()
@@ -428,8 +411,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
                 } else {
                     "Çıktı Formatı: JPEG (98%)"
                 }
-                binding.tvCenterGuide.visibility =
-                    if (guideCircleEnabled) View.VISIBLE else View.GONE
                 toast("Ayarlar uygulandı.")
             }
             .show()

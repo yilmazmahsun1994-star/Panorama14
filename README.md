@@ -1,14 +1,15 @@
 # Panorama14 — Yüksek Çözünürlüklü Panorama
 
 ## Yeni yönlendirme
-- Merkez turuncu daire; eğim yönünü "yukarı / ön", "aşağı / arka", "sağ" veya "sol" olarak gösterir.
-- %50 saydam eğim katmanı; 20% çaplı hareketli iç daire, dış daire ve her biri ikişer adet yatay/dikey kılavuz içerir. Üç açı da ayar toleransına yaklaşınca iç daire yeşile döner.
+- %50 saydam dairesel seviye göstergesi; dış daire içinde çapı dış dairenin %20'si olan sabit küçük daire bulunur.
+- Ayrı bir hareketli küçük daire eğime göre hareket eder ve üç eksen ayar toleransına yaklaşınca kırmızıdan yeşile geçer.
+- Yatay ve dikey kılavuz çizgileri ile ekranın üstündeki turuncu daire kullanılmaz.
 - Otomatik çekim yalnızca telefon düz tutulduktan sonra 300 ms istikrar sağlandığında tetiklenir.
 
 **Hedef Donanım:** Poco X7 Pro (MediaTek Dimensity 8400, 12 GB RAM, Mali-G720 MC7) • Android 10+
 
 ## İndirme
-[Panorama14-v1.1.1.apk](release/Panorama14-v1.1.1.apk) (debug anahtarıyla imzalı; başka bir derleme yüklüyse önce kaldırın)
+[Panorama14-v1.1.2.apk](release/Panorama14-v1.1.2.apk) (debug anahtarıyla imzalı; başka bir derleme yüklüyse önce kaldırın)
 
 ## Özellikler
 - **13 MP kareler:** Camera2 ile her kare, 3072×4096'ya en yakın 4:3 sensör çözünürlüğünde JPEG (%98) olarak yakalanır.

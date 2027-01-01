@@ -23,6 +23,10 @@ class TiltGuidesView @JvmOverloads constructor(
     private val bubble = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
     }
+    private val fixedBubble = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = 0x80FFFFFF.toInt()
+    }
 
     fun updatePose(yawDeg: Float, pitchDeg: Float, rollDeg: Float) {
         this.yawDeg = yawDeg
@@ -57,23 +61,14 @@ class TiltGuidesView @JvmOverloads constructor(
             abs(pitchDeg) <= levelToleranceDeg &&
             abs(rollDeg) <= levelToleranceDeg
 
-        // Tam olarak iki yatay ve iki dikey kılavuz çizgisi.
-        line.color = 0xCCFFFFFF.toInt()
-        line.strokeWidth = 2f * density
-        val horizontalHalfLength = minOf(width * 0.42f, 180f * density)
-        val verticalHalfLength = minOf(height * 0.32f, 260f * density)
-        for (offset in listOf(-120f, 120f)) {
-            val y = cy + offset * density
-            canvas.drawLine(cx - horizontalHalfLength, y, cx + horizontalHalfLength, y, line)
-        }
-        for (offset in listOf(-120f, 120f)) {
-            val x = cx + offset * density
-            canvas.drawLine(x, cy - verticalHalfLength, x, cy + verticalHalfLength, line)
-        }
-
         line.color = 0xFFFFFFFF.toInt()
         line.strokeWidth = 2f * density
         canvas.drawCircle(cx, cy, outerRadius, line)
+
+        // Sabit küçük daire merkeze 20% çaplı kılavuz olarak çizilir.
+        canvas.drawCircle(cx, cy, innerRadius, fixedBubble)
+
+        // Hareketli küçük daire eğime göre yer ve renk değiştirir.
         bubble.color = if (level) 0xFF20C050.toInt() else 0xFFE53935.toInt()
         canvas.drawCircle(bubbleX, bubbleY, innerRadius, bubble)
     }

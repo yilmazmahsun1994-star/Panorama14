@@ -1,0 +1,19 @@
+package com.pocopano.camera
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import kotlin.math.tan
+
+class CaptureTargetMathTest {
+    @Test
+    fun zeroYawOffsetPlacesTargetAtPreviewCenter() {
+        assertEquals(0f, CaptureTargetMath.horizontalOffsetFraction(0f, 1.2f), 0.0001f)
+    }
+
+    @Test
+    fun yawOffsetProjectsToTheCorrespondingSideOfThePreview() {
+        val expected = 1.2f * tan(Math.toRadians(20.0).toFloat())
+        assertEquals(expected, CaptureTargetMath.horizontalOffsetFraction(20f, 1.2f), 0.0001f)
+        assertEquals(-expected, CaptureTargetMath.horizontalOffsetFraction(-20f, 1.2f), 0.0001f)
+    }
+}

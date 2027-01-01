@@ -198,6 +198,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
 
     private fun onPose(pose: CameraPose) {
         binding.tiltGuides.updatePose(pose.yawDeg, pose.pitchDeg, pose.rollDeg)
+        updateCaptureTarget()
 
         val pitchDirection = when {
             pose.pitchDeg >= 2f -> "YUKARI / ÖN ${pose.pitchDeg.roundToInt()}°"
@@ -429,6 +430,19 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
             (kotlin.math.ceil(360f / stepAngleDeg).toInt() + 1).coerceIn(2, MAX_FRAMES)
     }
 
+    private fun updateCaptureTarget() {
+        val lastCapturedYaw = capturedFrames.lastOrNull()?.yawDeg
+        val currentYaw = sensorTracker.currentYawDeg
+        if (state != State.RECORDING || lastCapturedYaw == null || currentYaw == null) {
+            binding.captureTarget.updateTarget(0f, focalNormalized, false)
+            return
+        }
+
+        val direction = if (currentYaw < lastCapturedYaw) -1f else 1f
+        val targetYaw = lastCapturedYaw + direction * stepAngleDeg
+        binding.captureTarget.updateTarget(targetYaw - currentYaw, focalNormalized, true)
+    }
+
     private fun updateUi() {
         val count = capturedFrames.size
         binding.progressOverlay.isVisible = state == State.STITCHING
@@ -449,6 +463,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
             "Çekilen Kare: $count / $expectedCaptureCount | Tahmini: ${estimatedWidth(count)} px genişlik"
         binding.captureProgress.setProgress(count, expectedCaptureCount)
         binding.captureProgress.isVisible = state == State.RECORDING
+        updateCaptureTarget()
     }
 
     private fun estimatedWidth(count: Int): Int {

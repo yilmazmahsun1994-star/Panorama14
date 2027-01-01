@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class TiltGuidesView @JvmOverloads constructor(
@@ -14,7 +15,6 @@ class TiltGuidesView @JvmOverloads constructor(
 ) : View(context, attrs) {
     private var pitchDeg = 0f
     private var rollDeg = 0f
-    private var levelToleranceDeg = 5f
     private var visibleGuides = true
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -27,15 +27,18 @@ class TiltGuidesView @JvmOverloads constructor(
         style = Paint.Style.FILL
         color = 0x80FFFFFF.toInt()
     }
+    private val bubbleText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xFFFFFFFF.toInt()
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(
+            android.graphics.Typeface.DEFAULT,
+            android.graphics.Typeface.BOLD
+        )
+    }
 
     fun updatePose(pitchDeg: Float, rollDeg: Float) {
         this.pitchDeg = pitchDeg
         this.rollDeg = rollDeg
-        invalidate()
-    }
-
-    fun setLevelTolerance(toleranceDeg: Float) {
-        levelToleranceDeg = toleranceDeg
         invalidate()
     }
 
@@ -71,5 +74,9 @@ class TiltGuidesView @JvmOverloads constructor(
         // Renk, sabit ve hareketli dairelerin gerçek örtüşme oranına bağlıdır.
         bubble.color = bubbleColorForOverlap(overlap)
         canvas.drawCircle(bubbleX, bubbleY, innerRadius, bubble)
+        bubbleText.textSize = innerRadius * 0.75f
+        val percentage = "${(overlap * 100f).roundToInt()}%"
+        val textBaseline = bubbleY - (bubbleText.ascent() + bubbleText.descent()) / 2f
+        canvas.drawText(percentage, bubbleX, textBaseline, bubbleText)
     }
 }

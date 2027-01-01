@@ -196,7 +196,6 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
 
     private fun onPose(pose: CameraPose) {
         binding.tiltGuides.updatePose(pose.pitchDeg, pose.rollDeg)
-        binding.tiltGuides.setLevelTolerance(maxTiltDeg)
 
         val pitchDirection = when {
             pose.pitchDeg >= 2f -> "YUKARI / ÖN ${pose.pitchDeg.roundToInt()}°"

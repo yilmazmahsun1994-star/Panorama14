@@ -38,7 +38,7 @@ class CaptureTargetView @JvmOverloads constructor(
     fun updateTarget(deltaYawDeg: Float, focalNormalized: Float, visible: Boolean) {
         this.deltaYawDeg = deltaYawDeg
         this.focalNormalized = focalNormalized
-        isVisible = visible
+        visibility = if (visible) View.VISIBLE else View.GONE
         if (visible) contentDescription = "Sonraki kare hedefi, ${deltaYawDeg.toInt()} derece"
         invalidate()
     }

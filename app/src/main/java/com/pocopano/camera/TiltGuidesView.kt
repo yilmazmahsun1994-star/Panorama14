@@ -9,7 +9,6 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 class TiltGuidesView @JvmOverloads constructor(
     context: Context,
@@ -73,8 +72,7 @@ class TiltGuidesView @JvmOverloads constructor(
         val offsetY = (-pitchDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
         val bubbleX = cx + offsetX
         val bubbleY = cy + offsetY
-        val centerDistance = sqrt(offsetX * offsetX + offsetY * offsetY)
-        val overlap = equalCircleOverlapFraction(innerRadius, centerDistance)
+        val overlap = bubbleOverlapForTilt(pitchDeg, rollDeg)
 
         // Yaw'a göre dönen pusula benzeri en dış daire.
         line.color = 0xFFFFFFFF.toInt()

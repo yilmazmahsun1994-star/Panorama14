@@ -225,7 +225,9 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
             sensorTracker.coverage.sweepDeg() + stepAngleDeg > 360f -> "Tam tur tamamlandı. Birleştir'e dokunun."
             capturedFrames.size + pendingCaptures >= MAX_FRAMES -> "En fazla kareye ulaşıldı. Birleştir'e dokunun."
             else -> {
-                if (autoCaptureEnabled && poseStable && abs(outside) >= stepAngleDeg &&
+                if (autoCaptureEnabled && poseStable &&
+                    bubbleOverlapForTilt(pose.pitchDeg, pose.rollDeg) >= AUTO_CAPTURE_OVERLAP &&
+                    abs(outside) >= stepAngleDeg &&
                     now - lastCaptureMs > MIN_CAPTURE_INTERVAL_MS
                 ) {
                     captureFrame()

@@ -6,6 +6,18 @@ import org.junit.Test
 
 class BubbleLevelMathTest {
     @Test
+    fun `automatic capture overlap threshold rejects less than ninety five percent`() {
+        assertTrue(bubbleOverlapForTilt(1.2f, 0f) < AUTO_CAPTURE_OVERLAP)
+        assertTrue(bubbleOverlapForTilt(0.5f, 0f) >= AUTO_CAPTURE_OVERLAP)
+    }
+
+    @Test
+    fun `automatic capture overlap uses both tilt axes`() {
+        assertTrue(bubbleOverlapForTilt(0.7f, 0.7f) < AUTO_CAPTURE_OVERLAP)
+        assertTrue(bubbleOverlapForTilt(0f, 0f) >= AUTO_CAPTURE_OVERLAP)
+    }
+
+    @Test
     fun `concentric circles have complete overlap`() {
         assertEquals(1f, equalCircleOverlapFraction(10f, 0f), 0.0001f)
     }

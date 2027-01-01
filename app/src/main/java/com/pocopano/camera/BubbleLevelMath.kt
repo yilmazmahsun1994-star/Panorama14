@@ -7,8 +7,14 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 internal const val BUBBLE_GREEN_OVERLAP = 0.8f
+internal const val AUTO_CAPTURE_OVERLAP = 0.95f
 private const val BUBBLE_RED = 0xFFE53935.toInt()
 private const val BUBBLE_GREEN = 0xFF20C050.toInt()
+
+internal fun bubbleOverlapForTilt(pitchDeg: Float, rollDeg: Float): Float {
+    val centerDistanceInRadii = kotlin.math.hypot(pitchDeg, rollDeg) * 0.1f
+    return equalCircleOverlapFraction(1f, centerDistanceInRadii)
+}
 
 internal fun equalCircleOverlapFraction(radius: Float, centerDistance: Float): Float {
     require(radius > 0f)

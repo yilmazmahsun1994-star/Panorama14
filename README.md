@@ -6,8 +6,9 @@
 - Yatay ve dikey kılavuz çizgileri ile ekranın üstündeki turuncu daire kullanılmaz.
 - Yalnızca kamera eğimi (pitch/roll) seviye dairesinin rengini belirler; yatay/yön değişimi (yaw) rengini değiştirmez.
 
-## İndirme 1.1.7
-[Panorama14-v1.1.7.apk](release/Panorama14-v1.1.7.apk)
+## İndirme 1.1.8
+[Panorama14-v1.1.8.apk](release/Panorama14-v1.1.8.apk)
+- Çekim sırasında önizlemenin sağ üstünde dairesel, dilimli kare ilerleme göstergesi görünür.
 - Hareketli küçük dairenin içinde sabit daireyle örtüşme yüzdesi gösterilir.
 - Sabit daire, hareketli dairenin renk tamamlayıcısı olarak kırmızıda cyan, yeşilde magenta tonunda gösterilir.
 - Küçük daireler dış dairenin çapının %25'i olacak şekilde %25 büyütülür.

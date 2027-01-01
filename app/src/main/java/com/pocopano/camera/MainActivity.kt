@@ -65,6 +65,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     private var frameSize: Size? = null
     private var focalNormalized = CylinderGeometry.DEFAULT_FOCAL_NORMALIZED
     private var stepAngleDeg = 27f
+    private var expectedCaptureCount = 14
     private var maxTiltDeg = 10f
     private var autoCaptureEnabled = true
     private var tiltGuidesEnabled = true
@@ -167,6 +168,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
         this.focalNormalized = focalNormalized
         val fovDeg = Math.toDegrees(2 * atan(0.5 / focalNormalized)).toFloat()
         stepAngleDeg = fovDeg * STEP_FRACTION
+        updateExpectedCaptureCount()
         val mp = size.width.toLong() * size.height / 1_000_000.0
         binding.tvResolution.text =
             "Kare: ${size.height}×${size.width} (${"%.1f".format(mp)} MP) • Görüş: ${fovDeg.roundToInt()}°"
@@ -404,12 +406,14 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
                 preferHeic = heic.isChecked
                 maxTiltDeg = (tiltSeek.progress + 5).toFloat()
                 stepAngleDeg = (stepSeek.progress + 10).toFloat()
+                updateExpectedCaptureCount()
                 binding.tiltGuides.setGuidesVisible(tiltGuidesEnabled)
                 binding.tvFormatToggle.text = if (preferHeic) {
                     "Çıktı Formatı: HEIC (Yüksek Kalite)"
                 } else {
                     "Çıktı Formatı: JPEG (98%)"
                 }
+                updateUi()
                 toast("Ayarlar uygulandı.")
             }
             .show()
@@ -418,6 +422,11 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     private fun showProgress(percent: Int, message: String) {
         binding.stitchProgress.progress = percent
         binding.tvProgressText.text = message
+    }
+
+    private fun updateExpectedCaptureCount() {
+        expectedCaptureCount =
+            (kotlin.math.ceil(360f / stepAngleDeg).toInt() + 1).coerceIn(2, MAX_FRAMES)
     }
 
     private fun updateUi() {
@@ -436,7 +445,10 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
                 "Çekime başlamak için Başlat'a dokunun"
             }
         }
-        binding.tvFrameCount.text = "Çekilen Kare: $count | Tahmini: ${estimatedWidth(count)} px genişlik"
+        binding.tvFrameCount.text =
+            "Çekilen Kare: $count / $expectedCaptureCount | Tahmini: ${estimatedWidth(count)} px genişlik"
+        binding.captureProgress.setProgress(count, expectedCaptureCount)
+        binding.captureProgress.isVisible = state == State.RECORDING
     }
 
     private fun estimatedWidth(count: Int): Int {

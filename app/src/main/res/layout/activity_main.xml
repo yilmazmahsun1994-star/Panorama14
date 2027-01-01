@@ -86,6 +86,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <com.pocopano.camera.CaptureProgressView
+        android:id="@+id/captureProgress"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:contentDescription="Panorama çekim ilerlemesi"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/previewView"
+        app:layout_constraintEnd_toEndOf="@id/previewView"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp" />
+
     <!-- Jiroskop İlerleme Göstergesi -->
     <TextView
         android:id="@+id/tvGuideStatus"

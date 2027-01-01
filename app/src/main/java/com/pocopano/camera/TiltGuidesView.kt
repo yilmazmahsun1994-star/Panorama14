@@ -11,7 +11,6 @@ class TiltGuidesView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : View(context, attrs) {
-    private var yawDeg = 0f
     private var pitchDeg = 0f
     private var rollDeg = 0f
     private var levelToleranceDeg = 5f
@@ -28,8 +27,7 @@ class TiltGuidesView @JvmOverloads constructor(
         color = 0x80FFFFFF.toInt()
     }
 
-    fun updatePose(yawDeg: Float, pitchDeg: Float, rollDeg: Float) {
-        this.yawDeg = yawDeg
+    fun updatePose(pitchDeg: Float, rollDeg: Float) {
         this.pitchDeg = pitchDeg
         this.rollDeg = rollDeg
         invalidate()
@@ -57,8 +55,8 @@ class TiltGuidesView @JvmOverloads constructor(
         val maxOffset = outerRadius - innerRadius
         val bubbleX = cx + (rollDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
         val bubbleY = cy - (pitchDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
-        val level = abs(yawDeg) <= levelToleranceDeg &&
-            abs(pitchDeg) <= levelToleranceDeg &&
+        // Yön/yaw panorama dönüşüdür ve su terazisi eğimini değiştirmez.
+        val level = abs(pitchDeg) <= levelToleranceDeg &&
             abs(rollDeg) <= levelToleranceDeg
 
         line.color = 0xFFFFFFFF.toInt()

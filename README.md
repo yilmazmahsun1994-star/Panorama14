@@ -4,6 +4,7 @@
 - %50 saydam dairesel seviye göstergesi; dış daire içinde çapı dış dairenin %20'si olan sabit küçük daire bulunur.
 - Ayrı bir hareketli küçük daire eğime göre hareket eder ve üç eksen ayar toleransına yaklaşınca kırmızıdan yeşile geçer.
 - Yatay ve dikey kılavuz çizgileri ile ekranın üstündeki turuncu daire kullanılmaz.
+- Yalnızca kamera eğimi (pitch/roll) seviye dairesinin rengini belirler; yatay/yön değişimi (yaw) rengini değiştirmez.
 - Otomatik çekim yalnızca telefon düz tutulduktan sonra 300 ms istikrar sağlandığında tetiklenir.
 
 **Hedef Donanım:** Poco X7 Pro (MediaTek Dimensity 8400, 12 GB RAM, Mali-G720 MC7) • Android 10+

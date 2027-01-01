@@ -195,7 +195,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     // --- Çekim akışı ---
 
     private fun onPose(pose: CameraPose) {
-        binding.tiltGuides.updatePose(pose.yawDeg, pose.pitchDeg, pose.rollDeg)
+        binding.tiltGuides.updatePose(pose.pitchDeg, pose.rollDeg)
         binding.tiltGuides.setLevelTolerance(maxTiltDeg)
 
         val pitchDirection = when {

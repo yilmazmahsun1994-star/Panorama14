@@ -25,7 +25,6 @@ class TiltGuidesView @JvmOverloads constructor(
     }
     private val fixedBubble = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0x80FFFFFF.toInt()
     }
     private val bubbleText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFFFFFFFF.toInt()
@@ -68,11 +67,13 @@ class TiltGuidesView @JvmOverloads constructor(
         line.strokeWidth = 2f * density
         canvas.drawCircle(cx, cy, outerRadius, line)
 
-        // Sabit küçük daire merkeze 20% çaplı kılavuz olarak çizilir.
+        // Hareketli dairenin zıt/rengi sabit daireyi belirgin kılar.
+        val bubbleColor = bubbleColorForOverlap(overlap)
+        fixedBubble.color = contrastingBubbleColor(bubbleColor)
         canvas.drawCircle(cx, cy, innerRadius, fixedBubble)
 
         // Renk, sabit ve hareketli dairelerin gerçek örtüşme oranına bağlıdır.
-        bubble.color = bubbleColorForOverlap(overlap)
+        bubble.color = bubbleColor
         canvas.drawCircle(bubbleX, bubbleY, innerRadius, bubble)
         bubbleText.textSize = innerRadius * 0.75f
         val percentage = "${(overlap * 100f).roundToInt()}%"

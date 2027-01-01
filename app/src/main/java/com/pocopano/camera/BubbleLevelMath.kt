@@ -36,3 +36,11 @@ internal fun bubbleColorForOverlap(overlapFraction: Float): Int {
         (interpolateChannel(8) shl 8) or
         interpolateChannel(0)
 }
+
+/** Hareketli dairenin RGB bileşenlerinin tamamlayıcı (zıt) rengi. */
+internal fun contrastingBubbleColor(color: Int): Int {
+    val red = 255 - ((color ushr 16) and 0xFF)
+    val green = 255 - ((color ushr 8) and 0xFF)
+    val blue = 255 - (color and 0xFF)
+    return (0xFF shl 24) or (red shl 16) or (green shl 8) or blue
+}

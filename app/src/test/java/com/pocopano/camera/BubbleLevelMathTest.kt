@@ -28,4 +28,10 @@ class BubbleLevelMathTest {
         assertEquals(0xFF20C050.toInt(), atThreshold)
         assertEquals(atThreshold, aboveThreshold)
     }
+
+    @Test
+    fun `fixed bubble uses complementary color`() {
+        assertEquals(0xFF1AC6CA.toInt(), contrastingBubbleColor(0xFFE53935.toInt()))
+        assertEquals(0xFFDF3FAF.toInt(), contrastingBubbleColor(0xFF20C050.toInt()))
+    }
 }

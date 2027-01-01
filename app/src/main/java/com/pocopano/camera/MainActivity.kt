@@ -277,6 +277,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
         pendingCaptures = 0
         capturedFrames.clear()
         sensorTracker.coverage.resetTo(emptyList())
+        sensorTracker.coverage.resetMovementDirection()
     }
 
     private fun stopRecording() {
@@ -431,15 +432,17 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     }
 
     private fun updateCaptureTarget() {
-        val lastCapturedYaw = capturedFrames.lastOrNull()?.yawDeg
+        val firstCapturedYaw = capturedFrames.firstOrNull()?.yawDeg
         val currentYaw = sensorTracker.currentYawDeg
-        if (state != State.RECORDING || lastCapturedYaw == null || currentYaw == null) {
+        if (state != State.RECORDING || firstCapturedYaw == null || currentYaw == null) {
             binding.captureTarget.updateTarget(0f, focalNormalized, false)
             return
         }
 
-        val direction = if (currentYaw < lastCapturedYaw) -1f else 1f
-        val targetYaw = lastCapturedYaw + direction * stepAngleDeg
+        val direction = sensorTracker.coverage.movementDirection
+        val targetYaw = CaptureTargetMath.nextTargetYaw(
+            firstCapturedYaw, currentYaw, stepAngleDeg, direction
+        )
         binding.captureTarget.updateTarget(targetYaw - currentYaw, focalNormalized, true)
     }
 

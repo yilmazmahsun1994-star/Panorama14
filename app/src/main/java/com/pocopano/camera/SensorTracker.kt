@@ -35,12 +35,27 @@ class PanCoverage {
     private var yaw = 0f
     private var minYaw: Float? = null
     private var maxYaw: Float? = null
+    private var directionAnchorYaw: Float? = null
+    var movementDirection: Float = 1f
+        private set
 
     /** ±180° sınırındaki sıçramayı gidererek sürekli yaw değerini döndürür. */
     fun update(rawYaw: Float): Float {
         lastRawYaw?.let { yaw += normalize(rawYaw - it) }
         lastRawYaw = rawYaw
+        val anchor = directionAnchorYaw
+        if (anchor == null) {
+            directionAnchorYaw = yaw
+        } else if (yaw - anchor >= 1f || yaw - anchor <= -1f) {
+            movementDirection = if (yaw > anchor) 1f else -1f
+            directionAnchorYaw = yaw
+        }
         return yaw
+    }
+
+    fun resetMovementDirection() {
+        movementDirection = 1f
+        directionAnchorYaw = yaw
     }
 
     fun markCaptured(atYaw: Float) {

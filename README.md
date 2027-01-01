@@ -6,10 +6,12 @@
 - Yatay ve dikey kılavuz çizgileri ile ekranın üstündeki turuncu daire kullanılmaz.
 - Yalnızca kamera eğimi (pitch/roll) seviye dairesinin rengini belirler; yatay/yön değişimi (yaw) rengini değiştirmez.
 
-## İndirme 1.1.6
-[Panorama14-v1.1.6.apk](release/Panorama14-v1.1.6.apk)
+## İndirme 1.1.7
+[Panorama14-v1.1.7.apk](release/Panorama14-v1.1.7.apk)
 - Hareketli küçük dairenin içinde sabit daireyle örtüşme yüzdesi gösterilir.
 - Sabit daire, hareketli dairenin renk tamamlayıcısı olarak kırmızıda cyan, yeşilde magenta tonunda gösterilir.
+- Küçük daireler dış dairenin çapının %25'i olacak şekilde %25 büyütülür.
+- Büyük daireyi çevreleyen pusula halkası yaw/yön değişimine göre döner.
 - Otomatik çekim yalnızca telefon düz tutulduktan sonra 300 ms istikrar sağlandığında tetiklenir.
 
 **Hedef Donanım:** Poco X7 Pro (MediaTek Dimensity 8400, 12 GB RAM, Mali-G720 MC7) • Android 10+

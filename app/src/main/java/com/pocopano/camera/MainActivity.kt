@@ -195,7 +195,7 @@ class MainActivity : AppCompatActivity(), Camera2Controller.Listener {
     // --- Çekim akışı ---
 
     private fun onPose(pose: CameraPose) {
-        binding.tiltGuides.updatePose(pose.pitchDeg, pose.rollDeg)
+        binding.tiltGuides.updatePose(pose.yawDeg, pose.pitchDeg, pose.rollDeg)
 
         val pitchDirection = when {
             pose.pitchDeg >= 2f -> "YUKARI / ÖN ${pose.pitchDeg.roundToInt()}°"

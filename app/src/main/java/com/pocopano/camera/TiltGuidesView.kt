@@ -6,7 +6,9 @@ import android.graphics.Paint
 import android.util.AttributeSet
 import android.view.View
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 class TiltGuidesView @JvmOverloads constructor(
@@ -15,6 +17,7 @@ class TiltGuidesView @JvmOverloads constructor(
 ) : View(context, attrs) {
     private var pitchDeg = 0f
     private var rollDeg = 0f
+    private var yawDeg = 0f
     private var visibleGuides = true
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -34,8 +37,17 @@ class TiltGuidesView @JvmOverloads constructor(
             android.graphics.Typeface.BOLD
         )
     }
+    private val compassText = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xCCFFFFFF.toInt()
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(
+            android.graphics.Typeface.DEFAULT,
+            android.graphics.Typeface.BOLD
+        )
+    }
 
-    fun updatePose(pitchDeg: Float, rollDeg: Float) {
+    fun updatePose(yawDeg: Float, pitchDeg: Float, rollDeg: Float) {
+        this.yawDeg = yawDeg
         this.pitchDeg = pitchDeg
         this.rollDeg = rollDeg
         invalidate()
@@ -54,7 +66,8 @@ class TiltGuidesView @JvmOverloads constructor(
         val cy = height / 2f
         val density = resources.displayMetrics.density
         val outerRadius = 80f * density
-        val innerRadius = outerRadius * 0.2f
+        val innerRadius = outerRadius * 0.25f
+        val compassRadius = outerRadius * 1.45f
         val maxOffset = outerRadius - innerRadius
         val offsetX = (rollDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
         val offsetY = (-pitchDeg / 30f * maxOffset).coerceIn(-maxOffset, maxOffset)
@@ -63,8 +76,31 @@ class TiltGuidesView @JvmOverloads constructor(
         val centerDistance = sqrt(offsetX * offsetX + offsetY * offsetY)
         val overlap = equalCircleOverlapFraction(innerRadius, centerDistance)
 
+        // Yaw'a göre dönen pusula benzeri en dış daire.
         line.color = 0xFFFFFFFF.toInt()
         line.strokeWidth = 2f * density
+        canvas.drawCircle(cx, cy, compassRadius, line)
+        for (tick in 0 until 24) {
+            val angle = Math.toRadians((tick * 360f / 24f - yawDeg).toDouble()).toFloat()
+            val major = tick % 6 == 0
+            val tickInner = compassRadius - (if (major) 13f else 7f) * density
+            val startX = cx + sin(angle) * tickInner
+            val startY = cy - cos(angle) * tickInner
+            val endX = cx + sin(angle) * compassRadius
+            val endY = cy - cos(angle) * compassRadius
+            line.strokeWidth = if (major) 3f * density else 1.5f * density
+            canvas.drawLine(startX, startY, endX, endY, line)
+        }
+        compassText.textSize = 11f * density
+        for ((label, degrees) in listOf("K" to 0f, "D" to 90f, "G" to 180f, "B" to 270f)) {
+            val angle = Math.toRadians((degrees - yawDeg).toDouble()).toFloat()
+            val labelRadius = compassRadius - 24f * density
+            val labelX = cx + sin(angle) * labelRadius
+            val labelY = cy - cos(angle) * labelRadius -
+                (compassText.ascent() + compassText.descent()) / 2f
+            canvas.drawText(label, labelX, labelY, compassText)
+        }
+
         canvas.drawCircle(cx, cy, outerRadius, line)
 
         // Hareketli dairenin zıt/rengi sabit daireyi belirgin kılar.
